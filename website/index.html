@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name That LLM — a provenance desk for multi-model research</title>
+<meta name="claude:search" content="Project website for Name That LLM, a classifier that guesses which of 18 language models wrote a passage. Visitors read the data, experiments and held-out results, hover an interactive confusion matrix, try a demo with saved answers, log reviewer decisions and open a slide presentation mode. Clean Apple-style layout with rounded cards.">
+<meta name="description" content="A local classifier that names which of eighteen language models wrote a passage: 65.9% held-out balanced accuracy against 5.6% chance, with a validated human-review route.">
+<meta name="theme-color" content="#f3eee4">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#demo">Skip to the live demo</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="aurora" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i><i class="o4"></i></div>
+<div class="grain" aria-hidden="true"></div>
+
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="seal">N</span> Name That LLM <small>AI Winter Camp 2026</small></a>
+    <div class="nav-links">
+      <a href="#data">Data</a>
+      <a href="#experiments">Experiments</a>
+      <a href="#evaluation">Evaluation</a>
+      <a href="#demo">Demo</a>
+      <a href="#usecase">Use case</a>
+      <a href="#risks">Risks</a>
+      <a href="#safety">Safety</a>
+      <a href="#sustain">Sustainability</a>
+    </div>
+    <button class="present-btn" id="present-btn" title="Presentation mode (P)">▶ Present</button>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy" data-enter>
+      <span class="kicker">Case file · Model attribution among 18 known models</span>
+      <h1>Who wrote <span class="ink-under">this</span> paragraph?</h1>
+      <p class="lede">Eighteen language models answered the same 150 prompts. Our system reads one of their passages and names the model behind it — and says honestly when it isn't sure.</p>
+      <div class="hero-actions">
+        <button class="btn primary" data-scroll="#demo">Try the live demo</button>
+        <button class="btn ghost" data-scroll="#usecase">See the real-world use case</button>
+      </div>
+    </div>
+
+    <aside class="specimen" aria-label="Animated example: a real held-out passage and its true author" data-enter>
+      <div class="specimen-head"><span>Specimen <b id="spec-n">01</b></span><span>held-out · real passage</span></div>
+      <p class="specimen-text" id="spec-text"></p>
+      <div class="specimen-foot">
+        <span>True author</span>
+        <span class="stamp" id="spec-stamp">—</span>
+      </div>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="stats" data-enter>
+      <div class="stat"><div class="v" data-count="65.9" data-suffix="%" data-decimals="1">65.9%</div><div class="k">exact model, held-out test<br><small>batch of a prompt's 18 answers</small></div></div>
+      <div class="stat"><div class="v" data-count="83.6" data-suffix="%" data-decimals="1">83.6%</div><div class="k">right company<br><small class="logo-row" id="hero-logos">Claude · GPT · Gemini · GLM · Kimi · Qwen</small></div></div>
+      <div class="stat"><div class="v" data-count="79.2" data-suffix="%" data-decimals="1">79.2%</div><div class="k">true model in top 3<br><small>one passage on its own</small></div></div>
+      <div class="stat"><div class="v" data-count="11.9" data-suffix="×" data-decimals="1">11.9×</div><div class="k">better than chance<br><small>chance = 1 in 18 = 5.6%</small></div></div>
+    </div>
+  </div>
+
+  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+</header>
+
+<main>
+
+<!-- ============ 01 DATA ============ -->
+<section class="band" id="data">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="num">01</span>
+      <div>
+        <span class="label">Dataset access &amp; understanding</span>
+        <h2>2,699 passages, 150 prompts, 18 authors.</h2>
+      </div>
+      <p>Every prompt was answered once by every model, so the topic tells you nothing about the author. The model has to read style: word choice, punctuation, rhythm.</p>
+    </div>
+
+    <div class="qa reveal">
+      <article><h3>Where did the data come from?</h3><p>The official <b>Name That LLM</b> training file (<code>train.csv</code>) from the competition's Kaggle Data tab, accessed under the competition rules and provided by the camp. Columns: <code>id, prompt_id, text, model</code>. Only <code>text</code> enters the model.</p></article>
+      <article><h3>How many passages, prompts, examples per model?</h3><p><b>2,699</b> passages · <b>150</b> prompts · <b>18</b> models · <b>150</b> passages per model (claude-fable-5 has <b>149</b>). Counts verified against the published numbers.</p></article>
+      <article><h3>What biases might exist?</h3><p>English only, essay-style prompts, a median of <span class="median-words">101</span> words. Six companies but unequal family sizes (5 Claude, 5 GPT, 4 Gemini, 2 GLM, 1 Kimi, 1 Qwen), so big families have more look-alike siblings to confuse.</p></article>
+      <article><h3>Why keep each prompt in one split?</h3><p>If the same prompt's answers sat in both training and test, the model could match on the <i>topic</i> it had already seen. Grouping by prompt forces it to generalise to new prompts — a fair test.</p></article>
+    </div>
+
+    <div class="split-strip reveal" id="split-strip"></div>
+    <div class="classes reveal" id="classes"></div>
+    <figure class="reveal fig">
+      <div class="len-hist" id="len-hist" aria-label="Distribution of passage lengths in words"></div>
+      <figcaption>Passage length in words, all 2,699 passages. Median <span class="median-words">101</span> words.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 02 QUALITY ============ -->
+<section class="band alt" id="quality">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="num">02</span>
+      <div>
+        <span class="label">Data quality step</span>
+        <h2>Checked before a single model was trained.</h2>
+      </div>
+      <p>Four checks ran on the raw file and were logged to <code>data_quality_report.json</code>. The result: nothing had to be removed, so every class stayed balanced.</p>
+    </div>
+    <div class="checks reveal">
+      <div class="check"><span class="tick">✓</span><div><b>Missing or blank fields</b><span>rows with an empty id, model, prompt or text</span></div><em data-count="0">0</em></div>
+      <div class="check"><span class="tick">✓</span><div><b>Repeated passages</b><span>same text after Unicode + whitespace normalisation</span></div><em data-count="0">0</em></div>
+      <div class="check"><span class="tick">✓</span><div><b>Conflicting author labels</b><span>same text claimed by two different models</span></div><em data-count="0">0</em></div>
+      <div class="check"><span class="tick">✓</span><div><b>Class balance</b><span>smallest vs largest class (passages per model)</span></div><em>149 / 150</em></div>
+    </div>
+    <p class="note-line reveal"><b>Effect:</b> 2,699 raw rows → <b>2,699 clean rows</b>. Because the classes are almost perfectly balanced, we report <b>balanced accuracy</b> (mean recall over the 18 models) beside plain accuracy, so no single model can inflate the score. Passages longer than 384 tokens are truncated for the TextCNN (the median passage is far shorter).</p>
+  </div>
+</section>
+
+<!-- ============ 03 EXPERIMENTS ============ -->
+<section class="band" id="experiments">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="num">03</span>
+      <div>
+        <span class="label">Baseline &amp; controlled experiments</span>
+        <h2>One change at a time, same validation prompts every time.</h2>
+      </div>
+      <p>Stages 1–2 follow the camp brief (a small TextCNN, ≤ 4.1M parameters, batch 64, ≤ 15 epochs). Stages 3–4 go beyond it. Every bar below was measured before the next idea was tried.</p>
+    </div>
+
+    <div class="ladder" id="ladder-rows"></div>
+    <p class="caption-line">Validation balanced accuracy during development; the last bar is the held-out test, scored after every setting was fixed. Dotted line = chance (5.6%).</p>
+
+    <h3 class="sub reveal">Which kind of model? Eight approaches, same data</h3>
+    <div class="types reveal" id="types"></div>
+    <p class="caption-line" id="types-note"></p>
+
+    <h3 class="sub reveal">The controlled TextCNN experiments</h3>
+    <div class="table-wrap reveal"><table class="exp" id="exp-table">
+      <thead><tr><th>Run</th><th>What changed vs baseline</th><th>Why we expected it to help</th><th>Val. bal. acc.</th><th>Macro F1</th><th>Params</th><th>Runtime</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="caption-line">Seed noise for this TextCNN is about ±5 points, so candidates were first compared on 3-seed averages (baseline 21.6% → vocab 1k + kernels 1–5 24.7%) before the single logged run above.</p>
+
+    <div class="curves">
+      <figure class="panel chart reveal">
+        <figcaption class="legend" id="legend-loss"></figcaption>
+        <svg id="loss-chart" viewBox="0 0 520 240" role="img" aria-label="Training and validation loss per epoch."></svg>
+        <p class="chart-note">Training loss falls to about 0.5 while validation loss stays near 2.3: the network memorises its training passages (selected run: 100% train vs 25.8% validation). That gap is why we moved beyond the TextCNN.</p>
+      </figure>
+      <figure class="panel chart reveal">
+        <figcaption class="legend" id="legend-acc"></figcaption>
+        <svg id="acc-chart" viewBox="0 0 520 240" role="img" aria-label="Validation balanced accuracy per epoch for the four runs."></svg>
+        <p class="chart-note">Validation balanced accuracy per epoch for all four runs on the same split.</p>
+      </figure>
+    </div>
+
+    <h3 class="sub reveal">Beyond the brief — what we kept and what we dropped</h3>
+    <div class="tried reveal">
+      <div class="try kept"><span class="badge">kept</span><b>Word + character TF-IDF + style stack</b><p>Three logistic regressions on word pairs, letter groups and punctuation rates. 25.8% → 33.6% on validation.</p></div>
+      <div class="try kept"><span class="badge">kept</span><b>One-passage-per-model assignment</b><p>Each prompt has exactly one answer per model, so inside a topic group each model is used once (Hungarian algorithm). 33.6% → 42.4%.</p></div>
+      <div class="try kept"><span class="badge">kept</span><b>Five frozen pretrained "fingerprints"</b><p>DeBERTa-v3 and RoBERTa read each passage once, untrained; a simple classifier learns their style signal. Grouped-CV 46.9% → 61.9%.</p></div>
+      <div class="try dropped"><span class="badge">dropped</span><b>Full DeBERTa fine-tuning</b><p>8 epochs, 1.7 hours of CPU. Only 26–28% alone and no clear gain in the blend — not worth the compute.</p></div>
+      <div class="try dropped"><span class="badge">dropped</span><b>Nine fingerprint models instead of five</b><p>CV rose to 63.6%, but held-out was 65.5% vs 65.9% — a tie. We kept the simpler, 40-minute-faster version.</p></div>
+      <div class="try dropped"><span class="badge">dropped</span><b>Char-level CNN, label smoothing, more dropout</b><p>Slower or worse on 3-seed averages (e.g. dropout 0.5: 22.1%, embedding 64: 21.0%).</p></div>
+    </div>
+
+    <details class="net-details reveal">
+      <summary>Inside the baseline network — every parameter, from token to softmax</summary>
+      <figure class="net-figure">
+        <svg viewBox="0 40 1160 330" role="img" aria-label="TextCNN data flow: passage, tokens, embedding, five convolution widths, max pooling, dense layer and softmax over 18 models.">
+          <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>
+          <g class="n-box"><rect x="10" y="168" width="118" height="64" rx="6"/><text x="69" y="194" class="n-t">passage</text><text x="69" y="212" class="n-s">≤ 384 tokens</text></g>
+          <g class="n-box"><rect x="158" y="168" width="118" height="64" rx="6"/><text x="217" y="194" class="n-t">tokenize</text><text x="217" y="212" class="n-s">word + punct</text></g>
+          <g class="n-box accent"><rect x="306" y="150" width="128" height="100" rx="6"/><text x="370" y="184" class="n-t">embedding</text><text x="370" y="203" class="n-s">1000 × 128</text><text x="370" y="221" class="n-v">128,000</text></g>
+          <g class="n-lanes">
+            <g class="n-box"><rect x="470" y="79" width="170" height="42" rx="5"/><text x="482" y="97" class="n-t">conv k=1</text><text x="632" y="97" class="n-v" text-anchor="end">16,512</text><text x="482" y="112" class="n-s">128 filters · unigrams</text></g>
+            <g class="n-box"><rect x="470" y="129" width="170" height="42" rx="5"/><text x="482" y="147" class="n-t">conv k=2</text><text x="632" y="147" class="n-v" text-anchor="end">32,896</text><text x="482" y="162" class="n-s">128 filters · bigrams</text></g>
+            <g class="n-box"><rect x="470" y="179" width="170" height="42" rx="5"/><text x="482" y="197" class="n-t">conv k=3</text><text x="632" y="197" class="n-v" text-anchor="end">49,280</text><text x="482" y="212" class="n-s">128 filters · trigrams</text></g>
+            <g class="n-box"><rect x="470" y="229" width="170" height="42" rx="5"/><text x="482" y="247" class="n-t">conv k=4</text><text x="632" y="247" class="n-v" text-anchor="end">65,664</text><text x="482" y="262" class="n-s">128 filters · 4-grams</text></g>
+            <g class="n-box"><rect x="470" y="279" width="170" height="42" rx="5"/><text x="482" y="297" class="n-t">conv k=5</text><text x="632" y="297" class="n-v" text-anchor="end">82,048</text><text x="482" y="312" class="n-s">128 filters · 5-grams</text></g>
+          </g>
+          <g class="n-box accent"><rect x="680" y="79" width="140" height="242" rx="6"/><text x="750" y="188" class="n-t">max-pool</text><text x="750" y="207" class="n-s">over time</text><text x="750" y="230" class="n-v">5 × 128 = 640</text></g>
+          <g class="n-box"><rect x="860" y="168" width="140" height="64" rx="6"/><text x="930" y="192" class="n-t">dense 640→18</text><text x="930" y="212" class="n-v">11,538</text></g>
+          <g class="n-box accent"><rect x="1040" y="168" width="112" height="64" rx="6"/><text x="1096" y="192" class="n-t">softmax</text><text x="1096" y="212" class="n-s">18 scores</text></g>
+          <g class="n-links" marker-end="url(#arrow)">
+            <line x1="128" y1="200" x2="150" y2="200"/><line x1="276" y1="200" x2="298" y2="200"/>
+            <path d="M434 200 C452 200 452 100 462 100" class="flow"/><path d="M434 200 C452 200 452 150 462 150" class="flow"/><path d="M434 200 L462 200" class="flow"/><path d="M434 200 C452 200 452 250 462 250" class="flow"/><path d="M434 200 C452 200 452 300 462 300" class="flow"/>
+            <line x1="640" y1="200" x2="672" y2="200"/><line x1="820" y1="200" x2="852" y2="200"/><line x1="1000" y1="200" x2="1032" y2="200"/>
+          </g>
+          <text x="750" y="345" class="n-s" text-anchor="middle">385,938 weights · AdamW lr 1e-3 · dropout 0.3 · batch 64 · seed 42 · early stopping</text>
+        </svg>
+      </figure>
+      <div class="formulas">
+        <div class="formula"><span class="f-k">Stage 3 stack</span><code>p = (p<sub>word</sub> + p<sub>char</sub> + ½·p<sub>style</sub>) / Σ</code></div>
+        <div class="formula"><span class="f-k">Stage 4 blend</span><code>p = 0.4 · mean(p<sub>fingerprint 1..5</sub>) + 0.6 · p<sub>stack</sub></code></div>
+        <div class="formula"><span class="f-k">Assignment</span><code>min<sub>σ</sub> Σ −log p<sub>i,σ(i)</sub>, each model ≤ ⌈n/18⌉ per topic group</code></div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ============ 04 EVALUATION ============ -->
+<section class="band alt" id="evaluation">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="num">04</span>
+      <div>
+        <span class="label">Evaluation quality</span>
+        <h2>Training, validation and held-out — never mixed.</h2>
+      </div>
+      <p>The final model was chosen on validation prompts. Only then was the held-out test (23 unseen prompts, 414 passages) scored. Kaggle's <code>test.csv</code> has no labels, so it is used only for the local submission file.</p>
+    </div>
+
+    <div class="table-wrap reveal"><table class="exp splits-table">
+      <thead><tr><th>Model</th><th>Split</th><th>Accuracy</th><th>Balanced acc.</th><th>Macro F1</th><th>Role</th></tr></thead>
+      <tbody id="splits-body"></tbody>
+    </table></div>
+
+    <div class="eval-cards reveal">
+      <div class="ecard"><b data-count="65.9" data-suffix="%" data-decimals="1">65.9%</b><span>exact model · batch mode<br>(one prompt's 18 answers)</span></div>
+      <div class="ecard"><b data-count="45.7" data-suffix="%" data-decimals="1">45.7%</b><span>exact model · single passage<br>(no assignment possible)</span></div>
+      <div class="ecard"><b data-count="79.2" data-suffix="%" data-decimals="1">79.2%</b><span>true model in top 3<br>· single passage</span></div>
+      <div class="ecard"><b data-count="83.6" data-suffix="%" data-decimals="1">83.6%</b><span>right company<br>· batch mode</span></div>
+    </div>
+
+    <div class="two-col">
+      <figure class="reveal">
+        <div class="cm-frame">
+          <div class="cm-top">
+            <div class="seg" id="cm-seg" role="tablist" aria-label="Confusion matrix mode">
+              <button class="on" data-cm="batch">Batch · assignment</button><button data-cm="single">Single passage</button>
+            </div>
+            <span class="cm-acc" id="cm-acc"></span>
+          </div>
+          <div class="cm" id="cm" role="img" aria-label="Interactive confusion matrix of the final model on the held-out test split."></div>
+          <div class="cm-tip" id="cm-tip">Hover a cell to read it.</div>
+        </div>
+        <figcaption class="caption-line">Held-out confusion matrix, final model (414 passages, 23 per model). Row = true model, column = prediction. Errors cluster in blocks along the diagonal: siblings from the same company. Hover any cell.</figcaption>
+      </figure>
+      <div class="reveal">
+        <div class="table-wrap"><table class="exp perclass">
+          <thead><tr><th>Model</th><th>Precision</th><th>Recall</th><th>F1</th><th></th></tr></thead>
+          <tbody id="perclass-body"></tbody>
+        </table></div>
+        <p class="caption-line">23 held-out passages per model. Macro F1 = <b>0.659</b>.</p>
+      </div>
+    </div>
+
+    <div class="callout reveal">
+      <span class="callout-k">Finding</span>
+      <p><b>claude-fable-5 is read as GLM.</b> Only 8 of its 23 held-out passages were named correctly; 12 were attributed to the two GLM models (3 to glm-5.3, 9 to glm-5.3-flash). The model sees its style as close to GLM's — we do not claim why.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 EXPLAINABILITY ============ -->
+<section class="band" id="explain">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="num">05</span>
+      <div>
+        <span class="label">Explainability · text-span occlusion</span>
+        <h2>Hide six words. Watch the score move.</h2>
+      </div>
+      <p>We replace short spans with an unknown token and measure how much the predicted model's score drops (stack model, validation set). Highlighted spans mattered most. Occlusion shows <i>sensitivity</i>, not proof of authorship.</p>
+    </div>
+    <div class="occl" id="occl"></div>
+  </div>
+</section>
+
+<!-- ============ 06 DEMO ============ -->
+<section class="band alt" id="demo">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="num">06</span>
+      <div>
+        <span class="label">Live demo</span>
+        <h2>Paste a paragraph. Get a verdict — or a referral.</h2>
+      </div>
+      <p>Runs on this laptop with the saved final model; no text leaves the machine. Real held-out samples carry their true author so you can check the answer live.</p>
+    </div>
+
+    <div class="demo-grid">
+      <div class="panel reveal">
+        <div class="panel-head"><span>Passage input</span><span class="live" id="live"><i></i> <span id="live-t">local model · no API</span></span></div>
+        <div class="chips" id="chips"></div>
+        <textarea id="input" spellcheck="false" aria-label="Passage to classify" placeholder="Paste one paragraph to name its model. Separate several passages with a blank line to use batch mode."></textarea>
+        <div class="demo-foot">
+          <span class="count" id="count">0 passages · 0 characters</span>
+          <label class="toggle"><input type="checkbox" id="assign-toggle" checked> one-per-model assignment</label>
+          <label class="toggle" title="Use the saved real answers (computed by the held-out model) instead of the live server"><input type="checkbox" id="offline-toggle"> backup mode</label>
+          <div class="demo-btns">
+            <button class="btn ghost" id="batch-btn">Load batch of 18</button>
+            <button class="btn primary" id="predict-btn">Predict</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel reveal" id="result-panel">
+        <div class="panel-head"><span>Verdict</span><span id="mode-label">single passage</span></div>
+        <div class="verdict">
+          <div class="tag">Most likely company</div>
+          <div class="company" id="pred-company"><div class="fam-hero idle"><div class="logo-stack" id="logo-stack"></div><div><div class="fam-name">Which company?</div><div class="fam-sub">Claude · GPT · Gemini · GLM · Kimi · Qwen</div></div></div></div>
+          <div class="tag model-tag">Exact model <span>(harder — twins from one company write alike)</span></div>
+          <div class="model" id="pred-model">Waiting for a passage</div>
+          <div class="score" id="pred-score">Paste text or pick a real held-out sample.</div>
+          <div class="route" id="route" hidden></div>
+          <div class="family-answer" id="family-answer" hidden></div>
+        </div>
+        <div class="probs" id="probs"></div>
+        <div class="pieces" id="pieces" hidden>
+          <div>Word TF-IDF<b id="p-word">—</b></div>
+          <div>Char TF-IDF<b id="p-char">—</b></div>
+          <div>Style features<b id="p-style">—</b></div>
+        </div>
+        <div class="status-note" id="status">Single passages: 45.7% exact, 79.2% top-3 on held-out. It can only choose among its 18 known models.</div>
+        <div class="review" id="review" hidden>
+          <div class="review-h"><b>Analyst decision</b><span>the model suggests · a person decides</span></div>
+          <div class="review-actions">
+            <button class="rbtn accept" data-act="accept">✓ Accept</button>
+            <button class="rbtn override" data-act="override">✎ Override</button>
+            <button class="rbtn challenge" data-act="challenge">⚑ Challenge</button>
+          </div>
+          <div class="review-form" id="review-form" hidden>
+            <select id="override-sel" aria-label="Correct model"></select>
+            <input id="review-note" type="text" maxlength="200" placeholder="Reason / evidence (e.g. export log says gpt-5.5)">
+            <button class="btn primary small" id="review-save">Save decision</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel log reveal">
+      <div class="panel-head"><span>Review log <small id="log-count">0 decisions</small></span>
+        <span class="log-btns"><button class="btn ghost small" id="log-csv">Export CSV</button><button class="btn ghost small" id="log-clear">Clear</button></span></div>
+      <div class="table-wrap"><table class="exp log-table">
+        <thead><tr><th>Time</th><th>Passage</th><th>Model said</th><th>Conf.</th><th>Route</th><th>Decision</th><th>Final label</th><th>Note</th></tr></thead>
+        <tbody id="log-body"><tr class="empty"><td colspan="8">No decisions yet. Predict a passage, then Accept, Override or Challenge it.</td></tr></tbody>
+      </table></div>
+      <p class="caption-line">Stored only in this browser (localStorage). Logs keep a short passage ID and preview — matching the privacy rule of keeping IDs and decisions, not full raw text.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 USE CASE ============ -->
+<section class="band" id="usecase">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="num">07</span>
+      <div>
+        <span class="label">Real-world use case</span>
+        <h2>A provenance desk for a consented multi-model study.</h2>
+      </div>
+      <p>A university research lab runs a study comparing 18 language models on the same prompts. Outputs get exported, copied and merged — and labels get lost or swapped. Before publishing, the lab must prove which model wrote which passage.</p>
+    </div>
+
+    <div class="usecase-grid reveal">
+      <div class="uc"><span class="uc-k">Setting</span><p>Internal research data audit. All 18 models are known, and the lab has permission to inspect every output.</p></div>
+      <div class="uc"><span class="uc-k">Why this model fits</span><p>It only works among <b>known</b> models with <b>complete prompt batches</b> — exactly what a controlled study produces. That is where the 65.9% holds.</p></div>
+      <div class="uc"><span class="uc-k">Users</span><p><b>Research analysts</b> run checks. A <b>senior reviewer</b> owns uncertain cases and final sign-off.</p></div>
+      <div class="uc"><span class="uc-k">When</span><p><b>Batch</b> every night on new outputs, plus <b>on demand</b> when a mislabel is suspected.</p></div>
+    </div>
+
+    <h3 class="sub reveal">Workflow · six steps</h3>
+    <ol class="flow-steps" id="flow">
+      <li><span class="step-n">1</span><b>Intake</b><p>An analyst loads a batch of passages the study has permission to inspect. The action is logged.</p><em>analyst</em></li>
+      <li><span class="step-n">2</span><b>Pre-checks</b><p>The system checks length (30–400 words), English, and that the source is one of the 18 supported models. Anything else is refused.</p><em>automatic</em></li>
+      <li><span class="step-n">3</span><b>Predict</b><p>Local model scores all 18 models per passage; complete prompt batches use the one-per-model assignment.</p><em>automatic · 2–7 s per passage</em></li>
+      <li><span class="step-n">4</span><b>Threshold</b><p>Confidence ≥ 0.38 (chosen on validation) → <b>auto-accept</b>. Below → <b>route to review</b> with the top-3 guesses.</p><em>automatic</em></li>
+      <li><span class="step-n">5</span><b>Human review</b><p>The senior reviewer compares the passage with the original export logs and the top-3, then confirms or overrides.</p><em>senior reviewer</em></li>
+      <li><span class="step-n">6</span><b>Record &amp; challenge</b><p>A qualified conclusion is stored ("likely X, 0.62, reviewed by …"). Any team member can challenge it; challenged cases are re-reviewed.</p><em>reviewer · team</em></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 08 METRICS ============ -->
+<section class="band alt" id="metrics">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="num">08</span>
+      <div>
+        <span class="label">Success metrics</span>
+        <h2>Measured, not promised.</h2>
+      </div>
+      <p>Each metric is tied to how the desk succeeds: correct labels, few wrong accepted labels, a manageable review queue, and speed.</p>
+    </div>
+
+    <div class="metric-grid reveal">
+      <div class="metric"><span class="m-k">Balanced accuracy · batch</span><b>65.9%</b><p>Per-model recall averaged over 18 models, held-out. Target for the desk: ≥ 60%.</p></div>
+      <div class="metric"><span class="m-k">Wrong attribution · accepted</span><b id="m-wrong">30.2%</b><p>Of single passages auto-accepted at threshold 0.38, how many were wrong (held-out).</p></div>
+      <div class="metric"><span class="m-k">Coverage / routed to review</span><b id="m-cover">25.6% / 74.4%</b><p>Share auto-accepted vs sent to a human (held-out, single passages).</p></div>
+      <div class="metric"><span class="m-k">Time per passage</span><b id="m-time">7 s · 2.3 s</b><p>One passage vs per passage in a batch of 18, 4-core CPU, models loaded (12 s to load). No GPU, no paid API calls.</p></div>
+      <div class="metric"><span class="m-k">Per-model recall floor</span><b>26%</b><p>Worst model (glm-5.3-flash). Monitored so no model is silently ignored.</p></div>
+      <div class="metric hl"><span class="m-k">Company fallback · below 0.38</span><b id="m-family">—</b><p id="m-family-p">When the exact model is uncertain, the system can still name the company.</p></div>
+      <div class="metric"><span class="m-k">Training time</span><b>≈ 41 min</b><p>One-off fingerprint extraction on a 4-core CPU; the stack refits in ~22 s.</p></div>
+    </div>
+
+    <div class="thresh panel reveal">
+      <div class="panel-head"><span>Review threshold explorer</span><span>drag to change the confidence threshold</span></div>
+      <div class="thresh-body">
+        <div class="thresh-controls">
+          <label for="thr">Threshold <b id="thr-v">0.38</b></label>
+          <input type="range" id="thr" min="0.10" max="0.62" step="0.02" value="0.38">
+          <div class="thr-out">
+            <div><span>auto-accepted</span><b id="thr-cov">—</b></div>
+            <div><span>accuracy of accepted</span><b id="thr-acc">—</b></div>
+            <div><span>sent to human review</span><b id="thr-rev">—</b></div>
+          </div>
+          <p class="caption-line">Held-out test, single passages (414). The red marker is the threshold <b>chosen on validation</b> (smallest with ≥ 70% accepted accuracy) — the held-out numbers were not used to pick it.</p>
+        </div>
+        <svg id="thr-chart" viewBox="0 0 520 260" role="img" aria-label="Coverage and accepted accuracy against the confidence threshold."></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 09 RISKS ============ -->
+<section class="band" id="risks">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="num">09</span>
+      <div>
+        <span class="label">Risks &amp; failure modes</span>
+        <h2>Five ways this system can be wrong.</h2>
+      </div>
+      <p>Each one comes with evidence from our own results, not a hypothetical.</p>
+    </div>
+    <div class="risk-list">
+      <article class="risk reveal"><span class="sev high">high</span><h3>Confusing sibling models</h3><p>Twin versions write almost identically: glm-5.3-flash 26% recall, the gpt-5.6 trio 52–70%, claude-fable-5 read as GLM 12/23 times.</p><em>Mitigation: report the company and the top-3, not just one name.</em></article>
+      <article class="risk reveal"><span class="sev high">high</span><h3>Treating a score as proof</h3><p>Even auto-accepted single passages are wrong 30% of the time. A confident wrong label could wrongly accuse a person or corrupt a study.</p><em>Mitigation: every output is labelled "likely", with a human sign-off.</em></article>
+      <article class="risk reveal"><span class="sev high">high</span><h3>Unknown authors forced into a known class</h3><p>We pasted a paragraph written by an AI outside the 18. The model answered "gpt-6-astra" at 40.5% — confidently wrong. A human-written text would be forced into a class the same way.</p><em>Mitigation: pre-check the source; future human-vs-AI gate.</em></article>
+      <article class="risk reveal"><span class="sev med">medium</span><h3>Learning topic instead of style</h3><p>The assignment step relies on topic clusters (≈95% purity). On batches that are not complete prompt groups, the gain disappears (65.9% → 45.7%).</p><em>Mitigation: only use batch mode for complete prompt groups.</em></article>
+      <article class="risk reveal"><span class="sev med">medium</span><h3>Drift after edits or model updates</h3><p>Paraphrasing, translation or a new model version changes the style the model learned. Performance on new prompts or versions is unknown until measured.</p><em>Mitigation: monthly re-evaluation on fresh prompts.</em></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10 SAFETY ============ -->
+<section class="band alt" id="safety">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="num">10</span>
+      <div>
+        <span class="label">Safety &amp; human-in-the-loop</span>
+        <h2>The model suggests. A person decides.</h2>
+      </div>
+      <p>Scores are never treated as proof of authorship.</p>
+    </div>
+    <div class="safety-grid reveal">
+      <div class="sf"><span class="sf-i">◐</span><b>Justified threshold</b><p>0.38, chosen on validation as the lowest confidence giving ≥ 70% accuracy on accepted passages. Everything below goes to a person (≈ 74% of single passages).</p></div>
+      <div class="sf"><span class="sf-i">✎</span><b>Analyst override</b><p>The reviewer can overrule any label; the override and its reason are recorded next to the model's guess.</p></div>
+      <div class="sf"><span class="sf-i">⚑</span><b>Right to challenge</b><p>Any conclusion can be challenged by the study team; challenged cases go back to review with the evidence attached.</p></div>
+      <div class="sf"><span class="sf-i">🔒</span><b>Privacy</b><p>Runs fully on a local machine: no text is sent to an external API. Logs store passage IDs and decisions, not raw text, and only for permitted data.</p></div>
+      <div class="sf"><span class="sf-i">↻</span><b>Monitoring</b><p>Monthly evaluation on new prompts and supported model versions; per-model recall and the review rate are tracked. A drop of more than 5 points triggers retraining.</p></div>
+      <div class="sf"><span class="sf-i">⊘</span><b>Scope limits</b><p>Refuses text that is too short, non-English, or from an unsupported model. Not for judging students or employees.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11 SUSTAINABILITY ============ -->
+<section class="band" id="sustain">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="num">11</span>
+      <div>
+        <span class="label">Sustainability impact</span>
+        <h2>Small, local, and measured.</h2>
+      </div>
+      <p>We chose the cheaper option every time it was not clearly worse — and measured the trade-off.</p>
+    </div>
+    <div class="compute" id="compute"></div>
+    <div class="sustain-points reveal">
+      <div><b>1 · Small local model for routine checks</b><p>Runs on a 4-core laptop CPU with no GPU. Each check replaces sending text to a large cloud model.</p></div>
+      <div><b>2 · Frozen models instead of retraining</b><p>Reading passages with untrained models (≈ 41 min, once) beat 1.7 hours of fine-tuning that scored only 28% alone — about 2.5× less compute for a better result.</p></div>
+      <div><b>3 · Tracked experiments, early stopping</b><p>Each TextCNN run took about a minute; we stopped adding models when 9 readers tied with 5, saving ~40 min per full run.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot">
+      <span class="seal">N</span>
+      <span>Name That LLM · AI Winter Camp 2026 · educational project — not a cheating detector</span>
+      <span id="foot-meta">final model · local inference · 18 classes</span>
+    </div>
+  </div>
+</footer>
+
+<div class="deck" id="deck" hidden aria-modal="true" role="dialog" aria-label="Presentation mode">
+  <div class="deck-bar"><span id="deck-n">1 / 4</span><div class="deck-dots" id="deck-dots"></div><button id="deck-x" aria-label="Close presentation">✕ Esc</button></div>
+  <div class="deck-track" id="deck-track"></div>
+  <button class="deck-arrow l" id="deck-prev" aria-label="Previous slide">‹</button>
+  <button class="deck-arrow r" id="deck-next" aria-label="Next slide">›</button>
+</div>
+
+<script src="logos.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

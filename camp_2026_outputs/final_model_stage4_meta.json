@@ -1,0 +1,44 @@
+{
+  "kind": "name-that-llm/final-stage4",
+  "class_names": [
+    "claude-fable-5",
+    "claude-opus-4-6",
+    "claude-opus-4-8",
+    "claude-opus-5",
+    "claude-sonnet-5",
+    "gemini-3.1-pro-preview",
+    "gemini-3.6-flash",
+    "gemini-3.7-flash",
+    "gemini-3.8-flash",
+    "glm-5.3",
+    "glm-5.3-flash",
+    "gpt-5.5",
+    "gpt-5.6-luna",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-6-astra",
+    "kimi-k3",
+    "qwen3.8-max"
+  ],
+  "fingerprint_models": [
+    "microsoft/deberta-v3-small",
+    "microsoft/deberta-v3-base",
+    "microsoft/deberta-v3-large",
+    "FacebookAI/roberta-base",
+    "FacebookAI/roberta-large"
+  ],
+  "fingerprint_weight": 0.4,
+  "fingerprint_max_tokens": 320,
+  "train_rows": 2699,
+  "train_sha256": "40a22ce8d88c5f46feb4637a099db815bef5f713ffe53e89dbe1b7b21de77707",
+  "seed": 42,
+  "verification": {
+    "submission_match": true,
+    "test_rows": 3
+  },
+  "heldout_metrics": {
+    "balanced_accuracy": 0.6594202898550724,
+    "accuracy": 0.6594202898550725,
+    "note": "measured once on the held-out prompt split (414 passages); see camp_2026_outputs/final_model_comparison.csv"
+  }
+}

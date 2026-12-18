@@ -1,0 +1,10 @@
+midlast deberta_small  alone=0.3780
+midlast deberta_base   alone=0.3854
+midlast deberta_large  alone=0.4174
+midlast roberta_base   alone=0.3474
+midlast roberta_large  alone=0.3588
+midlast electra_large  alone=0.4004
+midlast gpt2_medium    alone=0.3632
+midlast bge_large      alone=0.3041
+midlast qwen05         alone=0.3522
+BLEND midlast [deberta_small deberta_base deberta_large roberta_base roberta_large electra_large gpt2_medium bge_large qwen05] fp_alone=0.4318 plain=0.4506 assigned=0.6358

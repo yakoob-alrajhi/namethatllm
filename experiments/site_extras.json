@@ -1,0 +1,347 @@
+{
+ "validation": {
+  "single_bal_acc": 0.41666666666666663,
+  "top3": 0.73989898989899,
+  "family": 0.7550505050505051,
+  "threshold": 0.38,
+  "coverage": 0.1919191919191919,
+  "accepted_accuracy": 0.7368421052631579,
+  "wrong_rate_accepted": 0.26315789473684215,
+  "routed_to_review": 0.8080808080808081
+ },
+ "heldout": {
+  "single_bal_acc": 0.4565217391304348,
+  "top3": 0.7922705314009661,
+  "family": 0.7777777777777778,
+  "threshold": 0.38,
+  "coverage": 0.2560386473429952,
+  "accepted_accuracy": 0.6981132075471698,
+  "wrong_rate_accepted": 0.30188679245283023,
+  "routed_to_review": 0.7439613526570048
+ },
+ "val_curve": [
+  [
+   0.1,
+   1.0,
+   0.4166666666666667
+  ],
+  [
+   0.12,
+   0.9974747474747475,
+   0.4177215189873418
+  ],
+  [
+   0.14,
+   0.9797979797979798,
+   0.4252577319587629
+  ],
+  [
+   0.16,
+   0.946969696969697,
+   0.4266666666666667
+  ],
+  [
+   0.18,
+   0.9040404040404041,
+   0.441340782122905
+  ],
+  [
+   0.2,
+   0.8661616161616161,
+   0.4518950437317784
+  ],
+  [
+   0.22,
+   0.7676767676767676,
+   0.46381578947368424
+  ],
+  [
+   0.24,
+   0.6994949494949495,
+   0.47653429602888087
+  ],
+  [
+   0.26,
+   0.6262626262626263,
+   0.5
+  ],
+  [
+   0.28,
+   0.5277777777777778,
+   0.5311004784688995
+  ],
+  [
+   0.3,
+   0.4292929292929293,
+   0.5588235294117647
+  ],
+  [
+   0.32,
+   0.3712121212121212,
+   0.5918367346938775
+  ],
+  [
+   0.34,
+   0.29292929292929293,
+   0.6551724137931034
+  ],
+  [
+   0.36,
+   0.2398989898989899,
+   0.6947368421052632
+  ],
+  [
+   0.38,
+   0.1919191919191919,
+   0.7368421052631579
+  ],
+  [
+   0.4,
+   0.15151515151515152,
+   0.7666666666666667
+  ],
+  [
+   0.42,
+   0.12878787878787878,
+   0.7647058823529411
+  ],
+  [
+   0.44,
+   0.10858585858585859,
+   0.7674418604651163
+  ],
+  [
+   0.46,
+   0.08080808080808081,
+   0.90625
+  ],
+  [
+   0.48,
+   0.06565656565656566,
+   0.8846153846153846
+  ],
+  [
+   0.5,
+   0.06060606060606061,
+   0.875
+  ],
+  [
+   0.52,
+   0.04292929292929293,
+   0.8823529411764706
+  ],
+  [
+   0.54,
+   0.027777777777777776,
+   0.8181818181818182
+  ]
+ ],
+ "stack_fit_seconds_train": 21.5,
+ "heldout_curve": [
+  [
+   0.1,
+   1.0,
+   0.45652173913043476
+  ],
+  [
+   0.12,
+   0.9975845410628019,
+   0.4576271186440678
+  ],
+  [
+   0.14,
+   0.9927536231884058,
+   0.45985401459854014
+  ],
+  [
+   0.16,
+   0.966183574879227,
+   0.4625
+  ],
+  [
+   0.18,
+   0.9178743961352657,
+   0.47368421052631576
+  ],
+  [
+   0.2,
+   0.855072463768116,
+   0.4830508474576271
+  ],
+  [
+   0.22,
+   0.7729468599033816,
+   0.478125
+  ],
+  [
+   0.24,
+   0.7028985507246377,
+   0.5051546391752577
+  ],
+  [
+   0.26,
+   0.6328502415458938,
+   0.5343511450381679
+  ],
+  [
+   0.28,
+   0.5483091787439613,
+   0.5374449339207048
+  ],
+  [
+   0.3,
+   0.45893719806763283,
+   0.5631578947368421
+  ],
+  [
+   0.32,
+   0.39371980676328505,
+   0.5950920245398773
+  ],
+  [
+   0.34,
+   0.3333333333333333,
+   0.644927536231884
+  ],
+  [
+   0.36,
+   0.2922705314009662,
+   0.6859504132231405
+  ],
+  [
+   0.38,
+   0.2560386473429952,
+   0.6981132075471698
+  ],
+  [
+   0.4,
+   0.2028985507246377,
+   0.7619047619047619
+  ],
+  [
+   0.42,
+   0.17391304347826086,
+   0.8194444444444444
+  ],
+  [
+   0.44,
+   0.1570048309178744,
+   0.8307692307692308
+  ],
+  [
+   0.46,
+   0.13043478260869565,
+   0.8333333333333334
+  ],
+  [
+   0.48,
+   0.09420289855072464,
+   0.8974358974358975
+  ],
+  [
+   0.5,
+   0.07971014492753623,
+   0.8787878787878788
+  ],
+  [
+   0.52,
+   0.06038647342995169,
+   0.88
+  ],
+  [
+   0.54,
+   0.04589371980676329,
+   0.8421052631578947
+  ]
+ ],
+ "occlusion": [
+  {
+   "correct": true,
+   "true": "gemini-3.1-pro-preview",
+   "predicted": "gemini-3.1-pro-preview",
+   "confidence": 0.6229259220084071,
+   "stack_score": 0.4610263551805617,
+   "text": "Suspended in the unfathomable abyss of the cosmic dark, our world is but a lonely speck of dust caught in a fleeting beam of light. Look closely at that pale blue dot, a fragile pixel glowing against the infinite void. Upon that microscopic stage, every emperor, every hero, every peasant, and every dreamer has lived out their transient existence. We are a profound paradox: sentient stardust possessing the audacity to map the heavens, yet bound to a finite crumb of rock adrift in a silent, indifferent ocean. This humbling perspective strips away our artificial borders and imagined supremacies. It reminds us that in the grand theatre of the universe, our grandest triumphs are but whispers. There is no rescue coming from the dark; it is up to us to cherish our only home.",
+   "spans": [
+    {
+     "span": "transient existence. We are a profound",
+     "drop": 0.06520461383392667
+    },
+    {
+     "span": "silent, indifferent ocean. This humbling perspective",
+     "drop": 0.05967469205017578
+    },
+    {
+     "span": "artificial borders and imagined supremacies. It",
+     "drop": 0.054506386296976184
+    }
+   ]
+  },
+  {
+   "correct": true,
+   "true": "gemini-3.1-pro-preview",
+   "predicted": "gemini-3.1-pro-preview",
+   "confidence": 0.6077706035947387,
+   "stack_score": 0.3725752428133594,
+   "text": "Network effects are the hidden engine driving modern technology platforms. Imagine one lone telephone. In strict isolation, it is completely worthless, a silent plastic box with nobody to call. Connect a second phone, and basic value emerges. However, when millions of users join the digital hive, the utility of the platform does not just add up; it multiplies exponentially. Every new participant weaves countless fresh connections into the existing web, turning a linear chain of users into a geometric explosion of worth. This dynamic creates a massive magnetic pull, a reinforcing ecosystem where early adoption rapidly accelerates future growth. Because the platform becomes naturally more useful and engaging with every added node, rival companies face immense barriers. Ultimately, this mathematical rule ensures that large networks swallow entire markets, turning simple connectivity into boundless compounding power.",
+   "spans": [
+    {
+     "span": "platforms. Imagine one lone telephone. In",
+     "drop": 0.05868504870863295
+    },
+    {
+     "span": "lone telephone. In strict isolation, it",
+     "drop": 0.043296485574883636
+    },
+    {
+     "span": "geometric explosion of worth. This dynamic",
+     "drop": 0.03367106944799364
+    }
+   ]
+  },
+  {
+   "correct": false,
+   "true": "gemini-3.8-flash",
+   "predicted": "gemini-3.6-flash",
+   "confidence": 0.5050989885342962,
+   "stack_score": 0.3457666766664797,
+   "text": "Deep within the medial entorhinal cortex, specialized neurons known as grid cells generate the mammalian brain's internal metric coordinate system. As you wander across a room, individual grid cells fire at periodic spatial intervals, creating a stunningly precise hexagonal tessellation over the floor. This invisible geometric lattice functions as a biological Euclidean ruler, tracking velocity, direction, and distance without relying on external landmarks. Through this elegant mathematical symmetry, the brain calculates its dynamic physical position, transforming raw locomotion into a coherent cognitive map of surrounding space.",
+   "spans": [
+    {
+     "span": "dynamic physical position, transforming raw locomotion",
+     "drop": 0.05831013523056633
+    },
+    {
+     "span": "transforming raw locomotion into a coherent",
+     "drop": 0.050325129934454316
+    },
+    {
+     "span": "brain's internal metric coordinate system. As",
+     "drop": 0.04128850242432691
+    }
+   ]
+  },
+  {
+   "correct": false,
+   "true": "gemini-3.6-flash",
+   "predicted": "gemini-3.1-pro-preview",
+   "confidence": 0.4567129715948045,
+   "stack_score": 0.19708600386459632,
+   "text": "At the edge of an event horizon, the void is a churning sea of quantum uncertainty, continually spawning virtual particle pairs that briefly blossom from nothingness. Normally, these fleeting phantom twins immediately annihilate back into the vacuum, leaving no trace. Yet, along the black hole's absolute perimeter, this microscopic ballet breaks. One half of the pair is swept into the gravitational abyss, while the other is cast out into the cold expanse of space. To balance the cosmic ledger, the black hole forfeits a fraction of its own substance, radiating the liberated particle away as heat. Through this eerie phenomenon known as Hawking radiation, the dark titans do not endure forever; they glow with an extraordinarily faint, ghostly warmth. As ages bleed into eternity, this tiny leakage of mass slowly accelerates, stripping the abyssal monster of its weight until it violently vanishes, evaporating into thin air and leaving only light where a cosmic leviathan once reigned.",
+   "spans": [
+    {
+     "span": "of space. To balance the cosmic",
+     "drop": 0.05511632138244604
+    },
+    {
+     "span": "the cold expanse of space. To",
+     "drop": 0.05164204600485839
+    },
+    {
+     "span": "absolute perimeter, this microscopic ballet breaks.",
+     "drop": 0.04927341158590168
+    }
+   ]
+  }
+ ]
+}
